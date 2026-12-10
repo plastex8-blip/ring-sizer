@@ -24,8 +24,8 @@ header{padding-block:16px 8px}
 .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 h1{font-weight:600;font-size:22px;line-height:1.25;margin:4px 0 0;text-wrap:balance}
 .steps{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-top:12px}
-.steps span{padding:8px 0;color:var(--muted);font-size:14px;border-bottom:2px solid transparent}
-.steps span.on{color:var(--text);border-bottom-color:var(--text)}
+.steps button{background:none;border:0;padding:8px 0;min-height:44px;color:var(--muted);font-size:14px;border-bottom:2px solid transparent}
+.steps button.on{color:var(--text);border-bottom-color:var(--text)}
 p{margin:12px 0}
 .muted{color:var(--muted)}
 .small{font-size:13px}
@@ -71,7 +71,7 @@ code{font-size:12px;color:var(--muted);word-break:break-all}
   <header>
     <div class="eyebrow">Find your size · prototype</div>
     <h1 id="title">Measure with your ring</h1>
-    <div class="steps" aria-hidden="true"><span id="st1">1 · Screen</span><span id="st2">2 · Ring</span><span id="st3">3 · Size</span></div>
+    <nav class="steps" aria-label="Steps"><button type="button" id="st1">1 · Screen</button><button type="button" id="st2">2 · Ring</button><button type="button" id="st3">3 · Size</button></nav>
   </header>
 
   <!-- STEP 1: calibration -->
@@ -91,6 +91,7 @@ code{font-size:12px;color:var(--muted);word-break:break-all}
         <button class="pm" id="cPlus" aria-label="Move line down">+</button>
       </div>
       <button class="btn" id="cDone">The line matches the card</button>
+      <button class="link small" id="calBack" hidden>← Back to the ring</button>
       <button class="link small" id="toggleSide">Large screen? Stand the card upright</button>
     </div>
   </section>
@@ -110,7 +111,7 @@ code{font-size:12px;color:var(--muted);word-break:break-all}
       <div style="text-align:right"><div class="eyebrow">Size</div><div class="big" id="sizeLive">US 7</div></div>
     </div>
     <button class="btn" id="rDone">This is my ring</button>
-    <button class="link small" id="recal">Circle looks off? Set up the screen with a card</button>
+    <button class="link small" id="recal">← Back to screen setup with a card</button>
   </section>
 
   <!-- STEP 3: result -->
@@ -125,7 +126,7 @@ code{font-size:12px;color:var(--muted);word-break:break-all}
     </div>
     <button class="btn" id="select">Select this size</button>
     <p class="muted small">The result is a close guide, not a fitting. If you are unsure, message us before ordering.</p>
-    <button class="link small" id="again">Measure again</button>
+    <button class="link small" id="again">← Measure again</button>
   </section>
 
   <p class="muted small" id="desk" hidden>Best done on a phone: lay the ring flat on the screen.</p>
@@ -179,7 +180,7 @@ code{font-size:12px;color:var(--muted);word-break:break-all}
   function show(n){
     ["s1","s2","s3"].forEach(function(id,i){$(id).hidden = (i+1)!==n; $("st"+(i+1)).className = (i+1)===n?"on":""});
     window.scrollTo(0,0);
-    if(n===1) layoutCal();
+    if(n===1){ layoutCal(); $("calBack").hidden = !load(); }
     if(n===2) drawRing();
   }
 
@@ -239,6 +240,10 @@ code{font-size:12px;color:var(--muted);word-break:break-all}
   $("rMinus").onclick=function(){mm=Math.max(14,Math.round((mm-0.1)*20)/20);drawRing()};
   $("rPlus").onclick=function(){mm=Math.min(24.2,Math.round((mm+0.1)*20)/20);drawRing()};
   $("recal").onclick=function(){calPx=0;show(1)};
+  $("st1").onclick=function(){show(1)};
+  $("st2").onclick=function(){show(2)};
+  $("st3").onclick=function(){result();show(3)};
+  $("calBack").onclick=function(){show(2)};
   $("rDone").onclick=function(){result();show(3)};
 
   /* ---------- step 3: result ---------- */
