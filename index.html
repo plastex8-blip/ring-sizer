@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
+</head><body>
+<title>Ring Size on Screen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --bg:#000000; --text:#F2EFE9; --muted:#A9A49C; --line:#262626; --soft:#151515; --accent:#F2EFE9;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:Lora,Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 24px;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto}
+header{padding-block:16px 8px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-weight:600;font-size:22px;line-height:1.25;margin:4px 0 0;text-wrap:balance}
+.steps{display:flex;gap:16px;border-bottom:1px solid var(--line);margin-top:12px}
+.steps span{padding:8px 0;color:var(--muted);font-size:14px;border-bottom:2px solid transparent}
+.steps span.on{color:var(--text);border-bottom-color:var(--text)}
+p{margin:12px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;min-height:48px;background:var(--accent);color:#000;border:0;
+  text-transform:uppercase;letter-spacing:.08em;font-size:14px;font-weight:600;margin-top:16px}
+.link{background:none;border:0;padding:0;color:var(--text);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.ctrl{display:flex;align-items:center;gap:12px;margin-top:12px}
+.ctrl button.pm{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1}
+input[type=range]{flex:1;min-width:0;accent-color:var(--text);height:44px;touch-action:none}
+/* calibration stage */
+.stage{position:relative;margin:12px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0;overflow:hidden;
+  background-image:linear-gradient(var(--soft) 1px,transparent 1px);background-color:var(--bg)}
+.cardzone{position:absolute;left:0;right:0;background:rgba(242,239,233,.06)}
+.hline{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--text)}
+.hline span{position:absolute;right:12px;top:-22px;font-size:12px;color:var(--muted)}
+.hline.dash{border-top-style:dashed}
+.cardlabel{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--muted)}
+.cal{position:fixed;inset:0;z-index:4;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.cal p{margin:4px 0}
+.cal .stage{flex:1 0 auto;margin:8px calc(-1 * max(16px,env(safe-area-inset-left,0px))) 0}
+.calbar .btn{margin-top:8px}
+.calbar .ctrl{margin-top:8px}
+/* ring stage */
+.ringstage{position:relative;height:var(--h,320px);margin-top:8px;display:grid;place-items:center;touch-action:none}
+.circle{border:1.5px solid var(--text);border-radius:50%;position:relative;background:rgba(242,239,233,.05)}
+.circle::before,.circle::after{content:"";position:absolute;background:var(--muted)}
+.circle::before{left:50%;top:50%;width:1px;height:12px;transform:translate(-50%,-50%)}
+.circle::after{left:50%;top:50%;width:12px;height:1px;transform:translate(-50%,-50%)}
+.readout{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-top:8px}
+.big{font-size:28px;font-weight:600}
+select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);min-height:44px;padding:0 8px}
+.note{border-left:2px solid var(--line);padding-left:12px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:var(--text);color:#000;padding:12px 16px;font-size:14px;max-width:calc(100% - 32px);z-index:5}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--muted);font-size:13px;min-height:44px;display:flex;align-items:center}
+code{font-size:12px;color:var(--muted);word-break:break-all}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Find your size · prototype</div>
+    <h1 id="title">Measure with your ring</h1>
+    <div class="steps" aria-hidden="true"><span id="st1">1 · Screen</span><span id="st2">2 · Ring</span><span id="st3">3 · Size</span></div>
+  </header>
+
+  <!-- STEP 1: calibration -->
+  <section id="s1" class="cal" hidden>
+    <p id="s1text" class="small">Lay any bank card across the screen.</p>
+    <p class="note small muted" id="calNote" hidden>On most iPhones the line is already in place. Lay your card down and check.</p>
+    <div class="stage" id="stage">
+      <div class="cardzone" id="cardzone"></div>
+      <div class="hline" id="lineTop"><span>top edge of the card</span></div>
+      <div class="hline dash" id="lineBot"><span>bottom edge</span></div>
+      <div class="cardlabel" id="cardlabel">bank card</div>
+    </div>
+    <div class="calbar">
+      <div class="ctrl">
+        <button class="pm" id="cMinus" aria-label="Move line up">−</button>
+        <input type="range" id="cRange" aria-label="Card bottom edge">
+        <button class="pm" id="cPlus" aria-label="Move line down">+</button>
+      </div>
+      <button class="btn" id="cDone">The line matches the card</button>
+      <button class="link small" id="toggleSide">Large screen? Stand the card upright</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: ring -->
+  <section id="s2" hidden>
+    <p>Lay a ring you wear on the circle. Move the slider until the circle meets the <em>inside</em> edge of the ring.</p>
+    <p class="note small muted" id="autoNote" hidden></p>
+    <div class="ringstage" id="ringstage"><div class="circle" id="circle"></div></div>
+    <div class="ctrl">
+      <button class="pm" id="rMinus" aria-label="Smaller">−</button>
+      <input type="range" id="rRange" min="14" max="24.2" step="0.05" aria-label="Circle diameter">
+      <button class="pm" id="rPlus" aria-label="Bigger">+</button>
+    </div>
+    <div class="readout">
+      <div><div class="eyebrow">Inner diameter</div><div class="big" id="mm">17.3 mm</div></div>
+      <div style="text-align:right"><div class="eyebrow">Size</div><div class="big" id="sizeLive">US 7</div></div>
+    </div>
+    <button class="btn" id="rDone">This is my ring</button>
+    <button class="link small" id="recal">Circle looks off? Set up the screen with a card</button>
+  </section>
+
+  <!-- STEP 3: result -->
+  <section id="s3" hidden>
+    <div class="readout">
+      <div><div class="eyebrow">Your size</div><div class="big" id="resSize">US 7</div></div>
+      <div style="text-align:right"><div class="eyebrow">Inner diameter</div><div class="big" id="resMm">17.3 mm</div></div>
+    </div>
+    <p id="between" class="small"></p>
+    <div class="ctrl"><label class="eyebrow" for="sys">Size system</label>
+      <select id="sys"><option>US</option><option>UK</option><option>Italy</option><option>Germany</option><option>France</option><option>Spain</option></select>
+    </div>
+    <button class="btn" id="select">Select this size</button>
+    <p class="muted small">The result is a close guide, not a fitting. If you are unsure, message us before ordering.</p>
+    <button class="link small" id="again">Measure again</button>
+  </section>
+
+  <p class="muted small" id="desk" hidden>Best done on a phone: lay the ring flat on the screen.</p>
+
+  <details>
+    <summary>Test info for the team</summary>
+    <p class="small"><code id="dbg"></code></p>
+    <button class="link small" id="reset">Reset screen setup</button>
+  </details>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  // Chainsself ring size table: US, UK, Italy, Germany, France, Spain, diameter mm, circumference mm
+  var T=[["4","H½","6.75","15","47","6.75",14.9],["4.5","I½","8","15.25","48","8",15.3],["5","J½","9.25","15.75","49.5","9.25",15.7],
+  ["5.5","L","10.5","16","50.5","10.5",16.1],["6","M","12","16.5","52","12",16.5],["6.5","N","13","17","53","13",16.9],
+  ["7","O","14.5","17.25","54.5","14.5",17.3],["7.5","P","16","17.75","56","16",17.7],["8","Q","17","18","57","17",18.1],
+  ["8.5","R","18.5","18.5","58.5","18.5",18.5],["9","S","19.75","19","59.5","19.75",18.9],["9.5","T","21","19.5","61","21",19.4],
+  ["10","T½","22.25","20","62.5","22.25",19.8],["10.5","U½","23.5","20.25","63.5","23.5",20.2],["11","V½","25","20.75","65","25",20.6],
+  ["11.5","W¾","26","21","66","26",21.0],["12","Y","27.5","21.25","67.5","27.5",21.4],["12.5","Z","28.75","21.75","69","28.75",21.8],
+  ["13","Z+1","30","22","70","30",22.2],["13.5","Z+2","31.25","22.5","71","31.25",22.6],["14","Z+3","32.5","23","72.5","32.5",23.0],
+  ["14.5","Z+3½","33.75","23.5","73.5","33.75",23.4],["15","Z+4","35","23.75","75","35",23.8]];
+  var SYS=["US","UK","Italy","Germany","France","Spain"];
+  var CARD_LONG=85.60, CARD_SHORT=53.98;
+
+  var $=function(id){return document.getElementById(id)};
+  var dpr=window.devicePixelRatio||1;
+  var sw=Math.round(Math.min(screen.width,screen.height)), sh=Math.round(Math.max(screen.width,screen.height));
+  var sig=sw+"x"+sh+"@"+dpr;
+  var isIOS=/iPhone/.test(navigator.userAgent);
+
+  // iPhone screens where size + pixel ratio map to one known density (CSS px per mm).
+  // 375x812@3 is left out on purpose: iPhone X/XS/11 Pro and 12/13 mini share it with different densities.
+  var IPHONE={
+    "320x568@2":6.42,"375x667@2":6.42,"414x896@2":6.42,
+    "414x736@3":6.05,"414x896@3":6.01,"428x926@3":6.01,
+    "390x844@3":6.04,"393x852@3":6.04,"430x932@3":6.04,"402x874@3":6.04,"440x956@3":6.04
+  };
+  var auto = isIOS && IPHONE[sig] ? IPHONE[sig] : null;
+
+  function load(){try{var v=JSON.parse(localStorage.getItem("cs-ringsizer")||"null");if(v&&v.sig===sig&&v.ppm>3&&v.ppm<12)return v}catch(e){}return null}
+  function save(ppm){try{localStorage.setItem("cs-ringsizer",JSON.stringify({sig:sig,ppm:ppm}))}catch(e){}}
+  function clear(){try{localStorage.removeItem("cs-ringsizer")}catch(e){}}
+
+  var stored=load();
+  var ppm = stored ? stored.ppm : (auto || 6.2);
+  var source = stored ? "card" : (auto ? "auto" : "none");
+  var mm = 17.3;
+
+  function show(n){
+    ["s1","s2","s3"].forEach(function(id,i){$(id).hidden = (i+1)!==n; $("st"+(i+1)).className = (i+1)===n?"on":""});
+    window.scrollTo(0,0);
+    if(n===1) layoutCal();
+    if(n===2) drawRing();
+  }
+
+  /* ---------- step 1: card calibration ---------- */
+  var useShort=true, TOP=24, calPx=0;
+  function cardMm(){return useShort?CARD_SHORT:CARD_LONG}
+  function layoutCal(){
+    var avail = window.innerHeight - 230;
+    if(!useShort && avail < CARD_LONG*6.45 && !calPx){ useShort = avail < CARD_LONG*6.0; }
+    $("s1text").textContent = useShort
+      ? "Lay any bank card across the screen; it can hang over the sides. Line its top edge up with the top line, then move the lower line to the card’s bottom edge."
+      : "Stand any bank card upright on the screen. Line its top edge up with the top line, then move the lower line to the card’s bottom edge.";
+    $("toggleSide").textContent = useShort ? "Large screen? Stand the card upright instead" : "Card doesn’t fit? Lay it across the screen instead";
+    var tiny = window.innerHeight < 640;
+    if(tiny && useShort) $("s1text").textContent = "Lay a bank card across the screen. Match the two lines to its top and bottom edges.";
+    $("calNote").hidden = !auto || tiny;
+    $("toggleSide").hidden = tiny && useShort;
+    var est = cardMm()*ppm;
+    var min=Math.round(cardMm()*4.5), max=Math.round(cardMm()*8);
+    var r=$("cRange"); r.min=min; r.max=max; r.step=0.25;
+    if(!calPx || calPx<min || calPx>max) calPx=est;
+    r.value=calPx; drawCal();
+  }
+  function drawCal(){
+    $("lineTop").style.top=TOP+"px"; $("lineBot").style.top=(TOP+calPx)+"px";
+    $("stage").style.minHeight=(TOP+calPx+30)+"px";
+    var z=$("cardzone"); z.style.top=TOP+"px"; z.style.height=calPx+"px";
+    var l=$("cardlabel"); l.style.top=(TOP+calPx/2-10)+"px";
+  }
+  $("cRange").addEventListener("input",function(){calPx=parseFloat(this.value);drawCal()});
+  $("cMinus").onclick=function(){calPx=Math.max(+$("cRange").min,calPx-0.5);$("cRange").value=calPx;drawCal()};
+  $("cPlus").onclick=function(){calPx=Math.min(+$("cRange").max,calPx+0.5);$("cRange").value=calPx;drawCal()};
+  $("toggleSide").onclick=function(){useShort=!useShort;calPx=0;layoutCal()};
+  $("cDone").onclick=function(){ppm=calPx/cardMm();source="card";save(ppm);debug();show(2)};
+
+  /* ---------- step 2: ring ---------- */
+  function sizeFor(d){
+    // smallest size whose diameter is not below the measured one (small tolerance) = "between sizes, go up"
+    for(var i=0;i<T.length;i++){ if(T[i][6] >= d-0.1) return {i:i, exact:Math.abs(T[i][6]-d)<=0.12}; }
+    return {i:T.length-1, exact:false, over:true};
+  }
+  function label(i,sys){var s=sys||0; return SYS[s]+" "+T[i][s]}
+  function drawRing(){
+    var px = mm*ppm;
+    var c=$("circle"); c.style.width=px+"px"; c.style.height=px+"px";
+    $("ringstage").style.setProperty("--h", Math.max(px+80, 24.2*ppm+40)+"px");
+    $("rRange").value=mm;
+    $("mm").textContent=mm.toFixed(1)+" mm";
+    var s=sizeFor(mm);
+    $("sizeLive").textContent = mm<14.5 ? "below US 4" : (s.over && mm>24 ? "above US 15" : label(s.i));
+    var n=$("autoNote");
+    if(source==="auto"){n.hidden=false;n.textContent="Screen scale was set automatically for your iPhone."}
+    else if(source==="none"){n.hidden=false;n.textContent="Screen scale is a rough guess. For an exact result, set up the screen with a card."}
+    else n.hidden=true;
+  }
+  $("rRange").addEventListener("input",function(){mm=parseFloat(this.value);drawRing()});
+  $("rMinus").onclick=function(){mm=Math.max(14,Math.round((mm-0.1)*20)/20);drawRing()};
+  $("rPlus").onclick=function(){mm=Math.min(24.2,Math.round((mm+0.1)*20)/20);drawRing()};
+  $("recal").onclick=function(){calPx=0;show(1)};
+  $("rDone").onclick=function(){result();show(3)};
+
+  /* ---------- step 3: result ---------- */
+  function result(){
+    var s=sizeFor(mm), sys=$("sys").selectedIndex;
+    $("resSize").textContent=label(s.i,sys);
+    $("resMm").textContent=mm.toFixed(1)+" mm";
+    var b=$("between");
+    if(mm<14.5){b.textContent="This is smaller than our smallest size. Message us before ordering.";}
+    else if(mm>24){b.textContent="This is larger than our largest size. Message us before ordering.";}
+    else if(!s.exact && s.i>0){b.textContent="Your ring is between "+label(s.i-1,sys)+" and "+label(s.i,sys)+". We suggest the larger one.";}
+    else b.textContent="";
+  }
+  $("sys").onchange=result;
+  $("again").onclick=function(){show(2)};
+  var tt;
+  $("select").onclick=function(){
+    var t=$("toast"); t.textContent="In the shop, this picks "+$("resSize").textContent+" on the product page and closes the window.";
+    t.hidden=false; clearTimeout(tt); tt=setTimeout(function(){t.hidden=true},3200);
+  };
+
+  /* ---------- misc ---------- */
+  function debug(){
+    $("dbg").textContent="screen "+sig+" · iPhone: "+(isIOS?"yes":"no")+" · scale "+ppm.toFixed(3)+" px/mm · source: "+source+
+      (auto?" (table "+auto+")":"")+" · viewport "+window.innerWidth+"x"+window.innerHeight;
+  }
+  $("reset").onclick=function(){clear();stored=null;ppm=auto||6.2;source=auto?"auto":"none";calPx=0;debug();show(1)};
+  if(!/Mobi|Android|iPhone/.test(navigator.userAgent)) $("desk").hidden=false;
+
+  debug();
+  show(stored?2:1);
+})();
+</script>
+</body></html>
